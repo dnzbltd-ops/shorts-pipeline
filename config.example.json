@@ -1,0 +1,35 @@
+{
+  "account_id": "YOUR_CLOUDFLARE_ACCOUNT_ID",
+  "wrangler_config": "C:\\Users\\YOURNAME\\AppData\\Roaming\\xdg.config\\.wrangler\\config\\default.toml",
+  "models": {
+    "llm": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    "tts": "@cf/deepgram/aura-1",
+    "image": "@cf/black-forest-labs/flux-1-schnell"
+  },
+  "tts": {
+    "speaker": "helios",
+    "speed": 0.94
+  },
+  "video": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30
+  },
+  "trends": {
+    "geo": "US"
+  },
+  "channel": {
+    "name": "",
+    "title_suffix": " #shorts #facts #explained",
+    "tags": ["shorts", "facts", "explained", "viral", "didyouknow"]
+  },
+  "music": {
+    "tracks": [],
+    "volume": 0.08,
+    "lowpass": 5000,
+    "duck": true,
+    "fade_in": 1.0,
+    "fade_out": 1.5
+  },
+  "output_dir": "output"
+}
