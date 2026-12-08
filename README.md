@@ -54,3 +54,7 @@ Scheduled via Windows Task Scheduler — see `install_task.ps1`. It runs the pip
 ## Config
 
 Edit `config.json` for: TTS language, video size/fps, channel title suffix, tags, trends geo.
+
+## License
+
+MIT — see [LICENSE](LICENSE). Free to use, modify and redistribute, including commercially, as long as the copyright notice is kept.
