@@ -2,6 +2,10 @@
 
 Fully automated faceless YouTube Shorts generator: trending topic -> AI script -> AI voiceover + images -> rendered 9:16 video -> (optional) YouTube upload.
 
+> **Want this run for you instead?** I build and operate these channels end to end — niche and
+> format selection, install, publishing, and a monthly review. Done-for-you setup and managed
+> service at [tstech.nz](https://tstech.nz).
+
 ## Stack
 - **Content:** Cloudflare Workers AI (`llama-3.3-70b` for scripts, `melotts` TTS, `flux-1-schnell` images) — free tier, no extra API keys.
 - **Render:** FFmpeg (local) — 1080x1920, blur-fill AI images + Ken Burns zoom + word-timed burned captions.
