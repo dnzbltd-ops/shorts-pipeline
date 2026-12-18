@@ -13,7 +13,8 @@ AUTH_URL = "https://accounts.google.com/o/oauth2/auth"
 UPLOAD_URL = "https://www.googleapis.com/upload/youtube/v3/videos"
 SCOPES = (
     "https://www.googleapis.com/auth/youtube.upload "
-    "https://www.googleapis.com/auth/youtube.readonly"
+    "https://www.googleapis.com/auth/youtube.readonly "
+    "https://www.googleapis.com/auth/yt-analytics.readonly"
 )
 
 
@@ -72,6 +73,9 @@ class YouTubeUploader:
                 pass
 
         server = http.server.HTTPServer(("localhost", port), Handler)
+        print("\nIf your browser shows 'browser not secure' or did not open, paste this URL into Chrome/Edge/Waterfox:\n")
+        print(auth_url)
+        print()
         webbrowser.open(auth_url)
         server.serve_forever()
 

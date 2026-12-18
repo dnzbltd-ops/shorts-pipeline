@@ -220,3 +220,38 @@ def render(beats, workdir, out_path, fps=30, width=1080, height=1920,
 
     subprocess.run(cmd, capture_output=True, check=True)
     return str(out_path)
+
+
+def render_music_video(images, music, out_path, per_image=6.0, fps=30, width=1080, height=1920,
+                       fade_in=1.5, fade_out=2.5):
+    """Images + music only (no voiceover, no captions)."""
+    out_path = Path(out_path)
+    workdir = out_path.parent / "music_work"
+    workdir.mkdir(parents=True, exist_ok=True)
+
+    segs = []
+    for i, img in enumerate(images):
+        seg = workdir / f"mseg_{i}.mp4"
+        build_segment(img, seg, per_image, fps=fps, width=width, height=height)
+        segs.append(seg)
+    video = workdir / "mvideo.mp4"
+    concat(segs, video)
+
+    total = per_image * len(images)
+    fade_start = max(0.0, total - fade_out)
+    fc = (
+        f"[1:a]atrim=0:{total:.3f},asetpts=PTS-STARTPTS,aresample=44100,"
+        f"afade=t=in:st=0:d={fade_in},"
+        f"afade=t=out:st={fade_start:.3f}:d={fade_out},"
+        f"alimiter=limit=0.95[a]"
+    )
+    subprocess.run(
+        [
+            FFMPEG, "-y", "-i", str(video), "-stream_loop", "-1", "-i", str(music),
+            "-filter_complex", fc,
+            "-map", "0:v", "-map", "[a]",
+            "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", str(out_path),
+        ],
+        capture_output=True, check=True,
+    )
+    return str(out_path)

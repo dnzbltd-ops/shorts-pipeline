@@ -8,7 +8,7 @@ import time
 from pathlib import Path
 
 from cfai import CloudflareAI, sniff_audio_ext, sniff_image_ext
-from content import get_topic, generate_script
+from content import get_topic, generate_script, normalize_for_tts
 from render import render
 from upload import YouTubeUploader
 
@@ -31,6 +31,8 @@ def main():
     ap.add_argument("--upload", action="store_true", help="Upload to YouTube after render")
     ap.add_argument("--authorize", action="store_true", help="Authorize YouTube upload (one-time)")
     ap.add_argument("--privacy", default="public", help="public | unlisted | private")
+    ap.add_argument("--style", default="explainer", help="explainer | motivational")
+    ap.add_argument("--mode", default=None, help="evergreen | trends | mixed (topic source)")
     ap.add_argument("--out", default=None, help="Output directory")
     args = ap.parse_args()
 
@@ -46,10 +48,10 @@ def main():
     if args.topic:
         topic = {"source": "manual", "topic": args.topic}
     else:
-        topic = get_topic(args.geo or cfg["trends"]["geo"])
+        topic = get_topic(args.geo or cfg["trends"]["geo"], args.mode or cfg.get("topics", {}).get("mode", "evergreen"))
     print(f"[1/5] Topic ({topic['source']}): {topic['topic']}")
 
-    script = generate_script(ai, topic["topic"])
+    script = generate_script(ai, topic["topic"], args.style)
     print(f"[2/5] Script ready: {script['title']} ({len(script['beats'])} beats)")
 
     out_dir = Path(args.out) if args.out else HERE / cfg["output_dir"]
@@ -60,7 +62,7 @@ def main():
     for i, b in enumerate(script["beats"]):
         text = b["text"].strip()
         print(f"[3/5] Beat {i + 1}: voiceover + image...")
-        audio = ai.tts(text, cfg["tts"].get("speaker", "helios"))
+        audio = ai.tts(normalize_for_tts(text), cfg["tts"].get("speaker", "helios"))
         audio_path = run_dir / f"audio_{i}{sniff_audio_ext(audio)}"
         audio_path.write_bytes(audio)
 

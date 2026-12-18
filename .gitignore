@@ -17,3 +17,9 @@ uap_batch.py
 shoggoth_batch.py
 shoggoth4.py
 shoggoth_dream.py
+
+# Local dev scratch / one-off scripts (not part of the kit)
+diag.py
+music_test.py
+test_bias.py
+reupload_music.py

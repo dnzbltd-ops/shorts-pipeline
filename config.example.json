@@ -31,5 +31,8 @@
     "fade_in": 1.0,
     "fade_out": 1.5
   },
+  "topics": {
+    "mode": "evergreen"
+  },
   "output_dir": "output"
 }

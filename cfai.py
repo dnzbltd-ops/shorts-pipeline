@@ -29,27 +29,25 @@ class CloudflareAI:
         return token, exp
 
     def _refresh_token(self):
-        # Use the globally-installed wrangler (wrangler.cmd) so npx doesn't
-        # re-download it every run. `whoami` also refreshes the OAuth token
-        # when it has expired. On timeout, kill the whole tree so no orphaned
-        # node process is left holding the console open.
-        proc = subprocess.Popen(
-            ["wrangler.cmd", "whoami"],
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
+        # `whoami` refreshes the OAuth token when it has expired. Run via the
+        # shell so the .cmd shim executes correctly on Windows. A stale
+        # CLOUDFLARE_API_TOKEN in the env stops the OAuth refresh, so strip it.
+        import os
+        env = {k: v for k, v in os.environ.items() if k != "CLOUDFLARE_API_TOKEN"}
+        last_err = "no wrangler command found"
+        for cmd in ("wrangler.cmd whoami", "npx.cmd wrangler whoami"):
+            try:
+                r = subprocess.run(cmd, shell=True, capture_output=True, timeout=240, env=env)
+            except subprocess.TimeoutExpired:
+                last_err = f"`{cmd}` timed out"
+                continue
+            if r.returncode == 0:
+                return
+            last_err = f"`{cmd}` exited {r.returncode}"
+        raise RuntimeError(
+            f"Could not refresh Cloudflare OAuth token ({last_err}). "
+            "Run `wrangler login` (or `npx wrangler login`)."
         )
-        try:
-            proc.wait(timeout=120)
-        except subprocess.TimeoutExpired:
-            subprocess.run(
-                ["taskkill", "/F", "/T", "/PID", str(proc.pid)],
-                capture_output=True,
-            )
-            proc.wait()
-            raise RuntimeError(
-                "wrangler whoami timed out; the Cloudflare OAuth token could not "
-                "be refreshed. Run `wrangler.cmd login` to re-authenticate."
-            )
 
     def get_token(self):
         token, exp = self._read_wrangler_token()

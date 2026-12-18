@@ -13,7 +13,7 @@ Fully automated faceless YouTube Shorts generator: trending topic -> AI script -
 - **Upload:** YouTube Data API v3 via OAuth 2.0.
 
 ## Requirements
-- Python 3.10+, `requests` (`pip install -r requirements.txt`)
+- Python 3.10+, `requests` and `numpy` (`pip install -r requirements.txt`)
 - FFmpeg on PATH (or auto-detected from WinGet)
 - Cloudflare account logged in via `wrangler` (already done — token auto-refreshes)
 
@@ -37,6 +37,19 @@ python pipeline.py --authorize
 
 Output goes to `output/<timestamp>-<slug>/` with `final.mp4` and `meta.json`.
 
+Topic and script options: `--mode evergreen|trends|mixed` picks the topic source (default `evergreen`); `--style explainer|motivational` picks the script voice (default `explainer`); `--privacy public|unlisted|private` sets the upload visibility.
+
+## More tools
+
+- `python music_video.py` — a no-voiceover music video: AI images plus a synthesized classical track (numpy, no extra API keys). Edit `TITLE`, `THEME`, `IMAGES` and `TAGS` at the top of the file for your own theme.
+- `python genmusic.py [out.wav] [seconds]` — synthesize an original classical-style track locally to use in your own edits.
+- `python trending_batch.py` — generates and uploads three trend-driven shorts.
+- `python evergreen_batch.py` — generates and uploads four evergreen curiosity shorts from the built-in topic list.
+- `python analytics.py` — prints 90-day YouTube Analytics per video: views, watch time, average view duration and average percentage viewed (retention).
+- `python channel_stats.py` — ranks your uploads by views, likes and comments, with an engagement rate.
+
+`analytics.py` uses the `yt-analytics.readonly` scope. If you authorized before it was added, run `python pipeline.py --authorize` once more to grant it, and enable the **YouTube Analytics API** in the same Google Cloud project.
+
 ## YouTube upload setup (one-time, ~10 min)
 
 1. Go to https://console.cloud.google.com
@@ -57,7 +70,7 @@ Scheduled via Windows Task Scheduler — see `install_task.ps1`. It runs the pip
 
 ## Config
 
-Edit `config.json` for: TTS language, video size/fps, channel title suffix, tags, trends geo.
+Edit `config.json` for: TTS language, video size/fps, channel title suffix, tags, trends geo, topic mode (`topics.mode`: `evergreen`, `trends` or `mixed`).
 
 ## License
 
